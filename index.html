@@ -54,6 +54,26 @@
   .row em { font-style:normal; color:var(--muted); }
   .row.warn { color:var(--hol); font-weight:600; }
   .basis { display:inline-block; font-size:11px; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:1px 8px; margin-top:6px; }
+
+  .nav { display:flex; gap:8px; flex-wrap:wrap; margin:0 0 18px; }
+  .nav a { font-size:13px; color:var(--accent); background:var(--accent-soft); border-radius:999px; padding:5px 12px; text-decoration:none; }
+  .bar { display:grid; grid-template-columns:repeat(12,1fr); gap:3px; margin:8px 0; }
+  .cell { text-align:center; font-size:11px; padding:5px 0 7px; border-radius:6px; position:relative; border:1px dashed transparent; }
+  .cell.l3 { background:var(--accent); color:#fff; font-weight:700; }
+  .cell.l2 { background:var(--accent-soft); color:var(--accent); }
+  .cell.l1 { background:var(--hol-soft); color:var(--hol); }
+  .cell.l0 { background:transparent; color:var(--muted); border-color:var(--line); }
+  .cell.kr::after { content:""; position:absolute; left:50%; bottom:2px; width:4px; height:4px; margin-left:-2px; border-radius:50%; background:var(--leave); }
+  .legend .g3::before { background:var(--accent); } .legend .g2::before { background:var(--accent-soft); outline:1px solid var(--accent); }
+  .legend .g1::before { background:var(--hol-soft); outline:1px solid var(--hol); } .legend .g0::before { background:transparent; outline:1px dashed var(--muted); }
+  .legend .gk::before { background:var(--leave); border-radius:50%; width:6px; height:6px; }
+  .mgrid { display:grid; grid-template-columns:repeat(6,1fr); gap:6px; margin:6px 0 14px; }
+  .mbtn { border:1px solid var(--line); background:var(--card); color:var(--text); border-radius:10px; padding:9px 0; font:inherit; font-size:14px; cursor:pointer; }
+  .mbtn[aria-selected="true"] { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:700; }
+  .pill { display:inline-block; font-size:13px; padding:3px 10px; border-radius:999px; margin:2px 4px 2px 0; background:var(--wk-soft); color:var(--text); }
+  .pill.good { background:var(--accent-soft); color:var(--accent); font-weight:700; }
+  .pill.bad { background:var(--hol-soft); color:var(--hol); }
+  .sec { font-size:13px; color:var(--muted); margin:10px 0 2px; font-weight:600; }
   .legend { display:flex; gap:12px; flex-wrap:wrap; font-size:12px; color:var(--muted); margin:6px 0 12px; }
   .legend span::before { content:""; display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; vertical-align:-1px; background:var(--wk-soft); }
   .legend .l-hol::before { background:var(--hol); } .legend .l-leave::before { background:var(--leave); } .legend .l-wk::before { background:var(--wk); }
@@ -73,13 +93,15 @@
   .ad { margin:18px 0; min-height:0; text-align:center; }
   footer { margin-top:40px; color:var(--muted); font-size:12px; border-top:1px solid var(--line); padding-top:14px; }
   footer a { color:inherit; }
-  @media (max-width:420px) { .chip { width:26px; } h1 { font-size:22px; } }
+  @media (max-width:420px) { .chip { width:26px; } h1 { font-size:22px; } .cell { font-size:10px; } .mgrid { grid-template-columns:repeat(4,1fr); } }
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>2027 연차 붙여 쓰기 계산기</h1>
   <p class="sub">연차를 며칠 쓰면 며칠 쉴 수 있을까요? 설날·추석·대체공휴일까지 다 넣어서 계산했어요.</p>
+
+  <nav class="nav"><a href="#stats">연차 계산</a><a href="#holiday">해외 연휴</a><a href="#hobby">취미 여행</a><a href="#month">월별 추천</a></nav>
 
   <div class="stats" id="stats"></div>
 
@@ -89,12 +111,26 @@
   <p class="lead" id="lead"></p>
   <div id="results"></div>
 
-  <h2>해외로 떠난다면, 현지 연휴도 확인하세요</h2>
-  <p class="lead">우리가 쉬는 날에 그 나라도 명절이면 문을 닫는 곳이 많고, 항공권과 숙소 값도 많이 올라요. 우리 연휴와 겹치는 해외 연휴를 날짜순으로 모았어요.</p>
+  <h2 id="holiday">해외로 떠난다면, 현지 연휴도 확인하세요</h2>
+  <p class="lead">우리가 쉬는 날에 그 나라도 명절이면 문을 닫는 곳이 많고, 항공권과 숙소 값도 많이 올라요. 우리 연휴와 겹치는 해외 연휴를 나라별로 모았어요.</p>
+  <div class="tabs" role="tablist" id="otabs"></div>
   <div id="overseas"></div>
   <p class="lead" id="calm"><b>상대적으로 한가한 때는 추석(9/14~9/16)이에요.</b>
     중국은 추석에 해당하는 중추절이 9/15 하루만 쉬고, 일본은 평일이에요. 다만 연휴 마지막 주말(9/18~9/20)은 일본 실버위크와 겹쳐서 돌아오는 비행기가 붐빌 수 있어요.</p>
-  <p class="note">해외 날짜는 참고용이에요. 현지 정부가 바꿀 수 있으니 예약하기 전에 한 번 더 확인하세요. 이 목록에 없는 나라(대만, 미국 등)는 아직 넣지 못했어요.</p>
+  <p class="note">해외 날짜는 참고용이에요. 현지 정부가 바꿀 수 있으니 예약하기 전에 한 번 더 확인하세요. 이 목록에 없는 나라(대만, 미국 등)의 연휴는 아직 넣지 못했어요.</p>
+
+  <h2 id="hobby">취미 여행은 언제 가면 좋을까요?</h2>
+  <p class="lead">골프나 스쿠버다이빙처럼 날씨가 중요한 취미는 시기만 잘 골라도 훨씬 편해요. 달 번호가 진할수록 가기 좋은 때예요.</p>
+  <div class="tabs" role="tablist" id="htabs"></div>
+  <div class="legend"><span class="g3">가기 좋아요</span><span class="g2">무난해요</span><span class="g1">피하는 게 좋아요</span><span class="g0">시즌이 아니에요</span><span class="gk">우리 3일 이상 연휴가 있는 달</span></div>
+  <div id="hobby-list"></div>
+  <p class="note" id="hobby-tip"></p>
+  <p class="note">날씨와 시즌은 해마다 달라요. 「일부 자료 확인」은 여행 자료로 확인한 부분이 있다는 뜻이고(전부 확인했다는 뜻은 아니에요), 「일반 기후 기준」은 일반적으로 알려진 경향이라 틀릴 수 있어요. 예약 전에 현지 날씨와 운영 일정을 꼭 확인하세요.</p>
+
+  <h2 id="month">월별로 보는 여행하기 좋은 나라</h2>
+  <p class="lead">가려는 달을 눌러 보세요. 그 달에 가기 좋은 곳과 피하면 좋은 곳, 우리 연휴와 겹치는 해외 연휴를 함께 알려 드려요.</p>
+  <div class="mgrid" id="mbtns"></div>
+  <div id="monthpanel"></div>
 
   <div class="ad" id="ad-bottom"></div>
 
@@ -144,24 +180,91 @@ const NOTES = { '2027-06-06': '일요일 · 대체공휴일 없음' };
 // 해외 연휴 (한국인이 많이 가는 곳). 우리 연휴와 겹치는지는 코드가 날짜로 계산한다.
 // basis: 날짜를 어디서 확인했는지 (화면에 작게 표시)
 const OVERSEAS = [
-  { place: '베트남 뗏(설)', from: '2027-02-04', to: '2027-02-10', basis: '자료마다 날짜가 달라요, 예약 전 확인',
+  { country: '베트남', place: '베트남 뗏(설)', from: '2027-02-04', to: '2027-02-10', basis: '자료마다 날짜가 달라요, 예약 전 확인',
     tip: '현지 사람들이 고향에 가는 때라 문을 닫는 가게와 식당이 많아요.' },
-  { place: '중국 춘절(설)', from: '2027-02-05', to: '2027-02-13', basis: '중국 정부 발표',
+  { country: '중국', place: '중국 춘절(설)', from: '2027-02-05', to: '2027-02-13', basis: '중국 정부 발표',
     tip: '가게가 쉬는 곳이 많고, 기차와 관광지가 1년 중 가장 붐벼요.' },
-  { place: '태국 송끄란(새해 물 축제)', from: '2027-04-13', to: '2027-04-15', basis: '자료마다 날짜가 달라요, 예약 전 확인',
+  { country: '태국', place: '태국 송끄란(새해 물 축제)', from: '2027-04-13', to: '2027-04-15', basis: '자료마다 날짜가 달라요, 예약 전 확인',
     tip: '물 뿌리기 축제로 즐겁지만 일부 가게는 쉬고 숙소 값이 올라요. 우리 공휴일 연휴가 없는 때라 가려면 연차가 필요해요.' },
-  { place: '일본 골든위크', from: '2027-05-01', to: '2027-05-05', basis: '일본 공휴일',
+  { country: '일본', place: '일본 골든위크', from: '2027-05-01', to: '2027-05-05', basis: '일본 공휴일',
     tip: '일본 최대 연휴예요. 4/30(금)에 연차를 하루 쓰면 4/29~5/5, 7일 연휴가 돼요. 항공권과 숙소가 가장 비싼 때예요.' },
-  { place: '중국 노동절', from: '2027-05-01', to: '2027-05-05', basis: '중국 정부 발표',
+  { country: '중국', place: '중국 노동절', from: '2027-05-01', to: '2027-05-05', basis: '중국 정부 발표',
     tip: '5일 연휴라 중국 사람들이 여행을 많이 가요. 인기 관광지는 붐벼요.' },
-  { place: '일본 오봉(명절)', from: '2027-08-13', to: '2027-08-16', basis: '회사별 관행 (공식 공휴일 아님)',
+  { country: '일본', place: '일본 오봉(명절)', from: '2027-08-13', to: '2027-08-16', basis: '회사별 관행 (공식 공휴일 아님)',
     tip: '고향에 가는 사람이 많아 기차와 비행기가 붐벼요. 8/11(수)은 일본 공휴일(산의 날)이에요.' },
-  { place: '유럽 8월 바캉스', from: '2027-08-01', to: '2027-08-31', basis: '현지 관행 (8/15 전후가 절정)',
+  { country: '유럽', place: '유럽 8월 바캉스', from: '2027-08-01', to: '2027-08-31', basis: '현지 관행 (8/15 전후가 절정)',
     tip: '남유럽은 현지 사람들도 휴가를 떠나 문을 닫는 가게가 있고, 항공권과 숙소가 평소보다 훨씬 비싸요.' },
-  { place: '일본 실버위크(3연휴)', from: '2027-09-18', to: '2027-09-20', basis: '일본 공휴일',
+  { country: '일본', place: '일본 실버위크(3연휴)', from: '2027-09-18', to: '2027-09-20', basis: '일본 공휴일',
     tip: '추석 9일 연휴(9/11~9/19)를 쓰면 마지막 이틀이 겹쳐서, 돌아오는 비행기가 붐빌 수 있어요.' },
-  { place: '중국 국경절', from: '2027-10-01', to: '2027-10-07', basis: '중국 정부 발표',
+  { country: '중국', place: '중국 국경절', from: '2027-10-01', to: '2027-10-07', basis: '중국 정부 발표',
     tip: '중국 최대 여행철이에요. 7일 연휴 내내 어디든 사람이 많아요.' },
+];
+
+// ───────── 여행하기 좋은 시기 ─────────
+// m: 1월~12월을 12글자로. 3=가기 좋아요 2=무난해요 1=피하는 게 좋아요 0=시즌이 아니에요
+// src: 'sourced' = 여행 자료로 확인한 부분이 있는 것(전부는 아님), 'general' = 일반적인 기후 기준(틀릴 수 있어서 화면에 표시)
+// notes: [[달 목록], 설명] — 해당하는 달에 설명을 보여 준다
+const SRC = { sourced: '일부 자료 확인', general: '일반 기후 기준' };
+const LEVEL = ['시즌이 아니에요', '피하는 게 좋아요', '무난해요', '가기 좋아요'];
+const DESTS = [
+  { id: 'jp', name: '일본 (도쿄·오사카)', m: '223331112332', src: 'general', notes: [
+    [[3, 4], '벚꽃이 피는 3월 말~4월 초가 인기예요'], [[6], '장마철이에요'], [[7, 8], '무덥고 습해요'],
+    [[9], '태풍이 올 수 있어요'], [[10, 11], '단풍 구경하기 좋아요 (11월이 절정)']] },
+  { id: 'tw', name: '대만 (타이베이)', m: '223321111333', src: 'general', notes: [
+    [[5, 6], '비가 자주 와요'], [[7, 8, 9], '무덥고 태풍이 올 수 있어요'], [[10, 11, 12], '선선하고 여행하기 좋아요']] },
+  { id: 'hk', name: '홍콩', m: '222211112333', src: 'general', notes: [
+    [[10, 11, 12], '선선하고 맑아서 가장 좋은 때예요'], [[5, 6, 7, 8], '덥고 비가 많고 태풍이 올 수 있어요']] },
+  { id: 'th', name: '태국 (방콕·푸켓 등)', m: '332111111133', src: 'sourced', notes: [
+    [[11, 12, 1, 2], '건기라 비가 적고 비교적 선선해요'], [[4], '1년 중 가장 더워요 (송끄란은 4/13~15 안팎)'],
+    [[5, 6, 7, 8, 9, 10], '우기라 소나기가 잦아요']] },
+  { id: 'vn', name: '베트남 (다낭)', m: '333322221112', src: 'sourced', notes: [
+    [[1, 2, 3, 4], '비교적 맑아서 여행하기 좋아요'], [[9, 10, 11, 12], '우기예요. 특히 10~11월에는 태풍을 조심하세요 (12월은 자료마다 달라요)']] },
+  { id: 'ph', name: '필리핀 (세부·보홀)', m: '333322111123', src: 'sourced', notes: [
+    [[12, 1, 2, 3], '건기라 맑고 여행하기 좋아요'], [[7, 8, 9, 10], '태풍이 자주 오는 때예요 (연중 태풍의 약 70%가 이 시기에 생긴다고 해요)']] },
+  { id: 'gu', name: '괌·사이판', m: '333332111123', src: 'general', notes: [
+    [[12, 1, 2, 3, 4, 5], '건기라 맑아요'], [[7, 8, 9, 10, 11], '비가 많고 태풍이 올 수 있어요']] },
+  { id: 'bali', name: '인도네시아 발리', m: '112333333321', src: 'general', notes: [
+    [[4, 5, 6, 7, 8, 9, 10], '건기예요 (자료마다 기간이 조금 달라요)'], [[12, 1, 2], '우기라 비가 잦아요']] },
+  { id: 'mv', name: '몰디브', m: '333321111233', src: 'general', notes: [
+    [[11, 12, 1, 2, 3, 4], '건기라 날씨가 안정적이에요'], [[5, 6, 7, 8, 9, 10], '우기라 비 오는 날이 많아요']] },
+  { id: 'eu', name: '서유럽 (프랑스·이탈리아 등)', m: '112333213322', src: 'sourced', notes: [
+    [[4, 5, 6], '날씨가 좋아요 (이탈리아는 4~6월이 가장 추천돼요)'], [[9, 10], '선선하고 여행하기 좋아요'],
+    [[7, 8], '가장 붐비고 숙소 값이 크게 올라요. 8월에는 문 닫는 가게도 있어요'], [[12], '크리스마스 마켓 구경하기 좋아요'],
+    [[1, 2], '춥고 해가 짧아요']] },
+  { id: 'au', name: '호주 (시드니)', m: '333221112333', src: 'general', notes: [
+    [[12, 1, 2], '남반구라서 지금이 여름이에요'], [[6, 7, 8], '겨울이에요']] },
+  { id: 'hkd', name: '일본 홋카이도 (삿포로)', m: '221123333312', src: 'general', notes: [
+    [[6, 7, 8], '시원한 여름이라 피서하기 좋아요 (라벤더는 7월)'], [[2], '삿포로 눈축제는 2월 초에 열려요'],
+    [[10], '단풍이 들고 선선해요'], [[11, 3, 4], '눈이 녹거나 쌓이는 어중간한 때예요']] },
+  { id: 'ch', name: '스위스 (알프스)', m: '111223333212', src: 'general', notes: [
+    [[6, 7, 8, 9], '산이 열리고 날씨가 좋아서 가장 인기 있는 때예요'], [[12, 1, 2, 3], '스키 시즌이에요 (걷는 여행은 어려워요)'], [[11], '산악 교통이 줄고 눈이 오기 전의 비수기예요']] },
+  { id: 'mn', name: '몽골', m: '111123332111', src: 'general', notes: [
+    [[6, 7, 8], '초원이 푸르러서 여행하기 가장 좋은 때예요 (나담 축제는 7월 11~13일)'], [[11, 12, 1, 2], '매우 추워요']] },
+];
+
+const HOBBIES = [
+  { id: 'golf', label: '골프', tip: '한국의 겨울(12~2월)에는 동남아가 골프 철이라 사람이 몰리고 값이 올라요. 우기(5~9월)는 항공권과 숙소가 상대적으로 저렴하다고 해요.', items: [
+    { name: '태국 (방콕)', m: '332111111133', src: 'sourced', note: '11~2월 건기가 최적기로 꼽혀요. 우기에도 칠 수는 있지만 오후에 소나기가 잦아요.' },
+    { name: '필리핀', m: '333332111123', src: 'sourced', note: '12~5월은 기온 25~30도에 습기가 적어서 겨울 골프 여행지로 소개돼요. 7~10월은 태풍철이에요.' },
+    { name: '베트남 (다낭)', m: '333321111112', src: 'sourced', note: '1~4월이 좋아요. 9~12월은 우기라 라운딩하기 어려운 날이 많아요.' },
+    { name: '괌·사이판', m: '333332111123', src: 'general', note: '건기(12~5월)에 라운딩하기 좋아요.' },
+    { name: '일본', m: '223331112332', src: 'general', note: '봄(3~5월)과 가을(10~11월)이 쾌적해요. 한여름은 무덥고 6월은 장마예요.' },
+  ] },
+  { id: 'dive', label: '스쿠버다이빙', tip: '다이빙은 날씨뿐 아니라 파도와 시야도 중요해서, 지역마다 시기가 많이 달라요. 가기 전에 다이빙 센터에 그 달의 상황을 꼭 물어보세요.', items: [
+    { name: '필리핀 (세부·보홀)', m: '333322111123', src: 'general', note: '연중 다이빙이 가능하지만 7~10월 태풍철에는 배가 못 뜨는 날이 있어요.' },
+    { name: '태국 시밀란 제도 (푸켓)', m: '333200000133', src: 'general', note: '시밀란 국립공원은 보통 5월 중순~10월 중순에 문을 닫아서 이때는 갈 수 없어요. 열리는 때는 11~4월이에요.' },
+    { name: '몰디브', m: '333322222233', src: 'sourced', note: '연중 다이빙이 가능하고 수온은 약 28도예요. 건기인 11~4월에 날씨가 더 안정적이에요.' },
+    { name: '괌·사이판', m: '333332111123', src: 'general', note: '연중 가능하지만 7~11월은 비와 태풍이 잦아요.' },
+    { name: '인도네시아 발리', m: '112333333321', src: 'general', note: '건기(4~10월)에 바다가 잔잔해요. 누사페니다에서는 7~10월에 개복치(몰라몰라)를 볼 수 있다고 알려져 있어요.' },
+  ] },
+  { id: 'ski', label: '스키·스노보드', tip: '12/24~1/3은 가장 붐비고 숙소 값도 올라요. 니세코나 하쿠바 같은 인기 지역은 시즌 9~12개월 전부터 숙소 예약이 열려요.', items: [
+    { name: '일본 홋카이도 (니세코)', m: '332100000013', src: 'sourced', note: '12~2월이 좋고 가루눈(파우더)으로 유명해요. 시즌은 11월 말부터 3~4월까지예요.' },
+    { name: '일본 나가노 (하쿠바)', m: '333210000003', src: 'sourced', note: '시즌은 12월 초부터 시작해요. 고지대 스키장은 5월 초까지 열기도 해요 (스키장마다 달라요).' },
+  ] },
+  { id: 'trek', label: '트레킹·등산', tip: '산은 날씨가 하루에도 크게 바뀌어요. 가기 전에 그 지역 산악 안내소나 현지 가이드에게 상황을 확인하세요.', items: [
+    { name: '네팔 (히말라야)', m: '113321112332', src: 'general', note: '봄(3~5월)과 가을(10~11월)이 가장 좋아요. 6~8월은 우기라 비가 많고 시야가 좋지 않아요.' },
+    { name: '알프스 (스위스·프랑스·이탈리아)', m: '000012333100', src: 'general', note: '눈이 녹는 6월 말~9월이 걷기 좋아요. 겨울은 스키 시즌이에요.' },
+  ] },
 ];
 
 // ───────── 날짜 계산 (UTC 로만 다뤄 시간대/서머타임 영향 제거) ─────────
@@ -233,7 +336,41 @@ function overlapRuns(runs, days, from, to) {
   return runs.filter(r => days[r.e].t >= a && days[r.s].t <= b);
 }
 
-const LC = { HOLIDAYS, OVERSEAS, buildDays, findWindows, pick, yearStats, koreanRuns, overlapRuns, parse, iso };
+const monthOf = d => +d.slice(5, 7);
+function noteFor(dest, m) {
+  return dest.notes.filter(([ms]) => ms.includes(m)).map(([, t]) => t).join(' · ');
+}
+// m월에 가기 좋은(3) / 무난한(2) / 피하는 게 좋은(1) 여행지
+function monthPicks(m) {
+  const out = { good: [], ok: [], bad: [] };
+  for (const d of DESTS) {
+    const v = +d.m[m - 1];
+    (v === 3 ? out.good : v === 2 ? out.ok : out.bad).push({ d, note: noteFor(d, m) });
+  }
+  return out;
+}
+// 월별로 "연차 없이 3일 이상 쉬는 연휴" 목록 (여러 달에 걸치면 양쪽 달에 모두 넣는다)
+function krByMonth(days, runs) {
+  const map = {};
+  const md = iso => `${+iso.slice(5, 7)}/${+iso.slice(8)}`;
+  for (const r of runs) {
+    for (let i = r.s; i <= r.e; i++) {
+      if (days[i].t < Y0 || days[i].t > Y1) continue;
+      (map[monthOf(days[i].iso)] = map[monthOf(days[i].iso)] || new Set()).add(`${md(days[r.s].iso)}~${md(days[r.e].iso)}`);
+    }
+  }
+  return map;
+}
+function overseasInMonth(m) { return OVERSEAS.filter(o => monthOf(o.from) <= m && m <= monthOf(o.to)); }
+// m월에 걸친 연차 1~4일짜리 중 가장 긴 연휴
+function bestWindowIn(windows, days, m) {
+  const a = Date.UTC(2027, m - 1, 1), b = Date.UTC(2027, m, 0);
+  return windows.filter(w => w.cost >= 1 && w.cost <= 4 && days[w.e].t >= a && days[w.s].t <= b)
+    .sort((x, y) => y.len - x.len || x.cost - y.cost || x.s - y.s)[0] || null;
+}
+
+const LC = { HOLIDAYS, OVERSEAS, DESTS, HOBBIES, buildDays, findWindows, pick, yearStats, koreanRuns, overlapRuns,
+  noteFor, monthPicks, krByMonth, overseasInMonth, bestWindowIn, parse, iso };
 globalThis.LC = LC;
 
 // ───────── 화면 ─────────
@@ -242,6 +379,8 @@ if (typeof document === 'undefined') return;
 const days = buildDays();
 const byIso = Object.fromEntries(days.map(d => [d.iso, d]));
 const windows = findWindows(days, 8);
+const runs = koreanRuns(days);
+const kr = krByMonth(days, runs);
 const fmt = d => `${+d.iso.slice(5, 7)}/${+d.iso.slice(8)}(${WD[d.dow]})`;
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -304,9 +443,18 @@ function renderStats() {
     (best ? `<div class="stat"><b>${best.len}일</b><span>연차 5일로 쉴 수 있는 가장 긴 연휴</span></div>` : '');
 }
 
+const COUNTRIES = ['일본', '중국', '베트남', '태국', '유럽'];
+let oTab = 'all', hTab = HOBBIES[0].id, mSel = new Date().getMonth() + 1;
+
+function tabsFor(id, items, cur, onPick) {
+  const el = $(id);
+  el.innerHTML = items.map(t => `<button class="tab" role="tab" data-id="${esc(t.id)}" aria-selected="${t.id === cur}">${esc(t.label)}</button>`).join('');
+  el.onclick = e => { const b = e.target.closest('.tab'); if (b) onPick(b.dataset.id); };
+}
+
 function renderOverseas() {
-  const runs = koreanRuns(days);
-  const list = OVERSEAS.slice().sort((x, y) => x.from.localeCompare(y.from));
+  tabsFor('otabs', [{ id: 'all', label: '전체' }, ...COUNTRIES.map(c => ({ id: c, label: c }))], oTab, id => { oTab = id; renderOverseas(); });
+  const list = OVERSEAS.filter(o => oTab === 'all' || o.country === oTab).sort((x, y) => x.from.localeCompare(y.from));
   $('overseas').innerHTML = list.map(o => {
     const ov = overlapRuns(runs, days, o.from, o.to);
     const range = `${fmt(byIso[o.from])} ~ ${fmt(byIso[o.to])}`;
@@ -321,6 +469,43 @@ function renderOverseas() {
       <span class="basis">${esc(o.basis)}</span>
     </div>`;
   }).join('');
+}
+
+function bar(m) {
+  return `<div class="bar">${[...m].map((v, i) => {
+    const mo = i + 1, k = kr[mo];
+    const title = `${mo}월: ${LEVEL[+v]}` + (k ? ` · 우리 연휴 ${[...k].join(', ')}` : '');
+    return `<span class="cell l${v}${k ? ' kr' : ''}" title="${esc(title)}">${mo}</span>`;
+  }).join('')}</div>`;
+}
+
+function renderHobby() {
+  tabsFor('htabs', HOBBIES.map(h => ({ id: h.id, label: h.label })), hTab, id => { hTab = id; renderHobby(); });
+  const h = HOBBIES.find(x => x.id === hTab);
+  $('hobby-list').innerHTML = h.items.map(it => `<div class="card">
+    <div class="card-head"><span class="range">${esc(it.name)}</span><span class="basis">${SRC[it.src]}</span></div>
+    ${bar(it.m)}
+    <div class="row">${esc(it.note)}</div>
+  </div>`).join('');
+  $('hobby-tip').textContent = h.tip;
+}
+
+function renderMonth() {
+  $('mbtns').innerHTML = Array.from({ length: 12 }, (_, i) => `<button class="mbtn" data-m="${i + 1}" aria-selected="${i + 1 === mSel}">${i + 1}월</button>`).join('');
+  $('mbtns').onclick = e => { const b = e.target.closest('.mbtn'); if (b) { mSel = +b.dataset.m; renderMonth(); } };
+  const m = mSel, pk = monthPicks(m);
+  const k = kr[m] ? [...kr[m]].join(', ') : null;
+  const bw = bestWindowIn(windows, days, m);
+  const ovs = overseasInMonth(m);
+  const li = x => `<div class="row"><b>${esc(x.d.name)}</b> <span class="basis">${SRC[x.d.src]}</span>${x.note ? `<br><em>${esc(x.note)}</em>` : ''}</div>`;
+  $('monthpanel').innerHTML = `<div class="card">
+    <div class="row"><em>${m}월 우리 연휴</em> ${k ? esc(k) : '3일 이상 쉬는 연휴는 없어요'}</div>
+    ${bw ? `<div class="row"><em>연차를 쓰면</em> 연차 ${bw.cost}일로 ${fmt(days[bw.s])} ~ ${fmt(days[bw.e])}, ${bw.len}일을 쉴 수 있어요</div>` : ''}
+    <div class="sec">가기 좋아요</div>${pk.good.length ? pk.good.map(li).join('') : '<div class="row">딱 좋은 곳이 없어요</div>'}
+    <div class="sec">무난해요</div><div>${pk.ok.map(x => `<span class="pill">${esc(x.d.name)}</span>`).join('') || '-'}</div>
+    <div class="sec">피하는 게 좋아요</div>${pk.bad.length ? pk.bad.map(li).join('') : '<div class="row">피할 곳이 없어요</div>'}
+    ${ovs.length ? `<div class="sec">이 달에 겹치는 해외 연휴</div>${ovs.map(o => `<div class="row">${esc(o.place)} <em>${fmt(byIso[o.from])} ~ ${fmt(byIso[o.to])}</em></div>`).join('')}` : ''}
+  </div>`;
 }
 
 function renderMonths() {
@@ -365,7 +550,7 @@ function setupAds() {
   }
 }
 
-renderStats(); renderTabs(); renderResults(); renderOverseas(); renderMonths(); renderTable(); setupAds();
+renderStats(); renderTabs(); renderResults(); renderOverseas(); renderHobby(); renderMonth(); renderMonths(); renderTable(); setupAds();
 })();
 </script>
 </body>
