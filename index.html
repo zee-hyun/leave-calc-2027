@@ -230,7 +230,7 @@
   .ad:empty { display:none; }
 
   /* 쿠팡 파트너스 배너: 배너가 늦게 떠도 아래 내용이 밀리지 않게 높이를 미리 잡아 둔다 */
-  .cp-only[hidden] { display:none !important; }
+  [data-cp][hidden] { display:none !important; }
   .cp { margin:48px 0 0; text-align:center; }
   .cp-note { max-width:680px; margin:0 auto 10px; font-size:12.5px; line-height:1.55; color:var(--muted); }
   .cp-tag { display:inline-block; margin-right:6px; padding:0 8px; border:1px solid var(--line); border-radius:999px;
@@ -239,6 +239,13 @@
     background:var(--surface); border:1px solid var(--line); border-radius:12px; }
   .cp-slot iframe { max-width:100%; }
   .ad-note { margin:14px 0 0; font-size:12px; line-height:1.5; color:rgba(255,255,255,.72); }
+  .cp-travel { display:flex; align-items:center; flex-wrap:wrap; gap:8px 12px; margin-top:16px; padding:12px 16px;
+    background:var(--surface); border:1px solid var(--line); border-radius:14px; font-size:14.5px; }
+  .cp-travel .cp-tag { margin:0; }
+  .cp-travel p { margin:0; flex:1 1 220px; }
+  .cp-travel a { flex:none; font-size:14px; font-weight:700; color:var(--brand-ink); background:var(--brand-soft);
+    padding:8px 14px; border-radius:999px; text-decoration:none; }
+  .cp-travel a:hover { text-decoration:underline; }
   footer { margin-top:64px; background:#0f1730; color:#b7c1d9; }
   footer .in { max-width:1040px; margin:0 auto; padding:30px 20px 44px; font-size:13px; line-height:1.75; }
   footer b { color:#fff; font-size:15px; }
@@ -260,7 +267,7 @@
       <h1>2027 <em>연차</em><br>붙여 쓰기 계산기</h1>
       <p class="sub">연차를 며칠 쓰면 며칠 쉴 수 있을까요? 설날·추석·대체공휴일까지 다 넣어서 계산했어요.</p>
       <div class="hstats" id="stats"></div>
-      <p class="ad-note cp-only" hidden>이 페이지는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+      <p class="ad-note" data-cp="any" hidden>이 페이지는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
     </div>
     <div id="pass"></div>
   </div>
@@ -279,6 +286,11 @@
     <div class="seg" role="tablist" id="tabs"></div>
     <div class="callout" id="lead"></div>
     <div class="grid2" id="results"></div>
+    <div class="cp-travel" data-cp="travel" hidden>
+      <span class="cp-tag">광고</span>
+      <p>날짜를 골랐다면 숙소와 여행 상품도 미리 찾아보세요.</p>
+      <a id="cp-travel-link" href="#" target="_blank" rel="sponsored noopener">쿠팡 트래블에서 찾아보기</a>
+    </div>
   </section>
 
   <section class="block" id="holiday">
@@ -305,7 +317,7 @@
     <div id="monthpanel"></div>
   </section>
 
-  <aside class="cp cp-only" id="cp" aria-label="광고" hidden>
+  <aside class="cp" id="cp" data-cp="banner" aria-label="광고" hidden>
     <p class="cp-note"><span class="cp-tag">광고</span>이 페이지는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
     <div class="cp-slot" id="cp-slot"></div>
   </aside>
@@ -327,7 +339,7 @@
   <p><b>2027 연차 붙여 쓰기 계산기</b></p>
   <p>우리나라 공휴일 기준: 우주항공청이 2026년 6월 29일에 발표한 「2027년 공휴일 달력」이에요. 한국천문연구원 누리집(천문우주지식정보)에서 원문을 볼 수 있어요.<br>
   중국 연휴는 국무원 사무청이 2026년 11월 5일에 발표한 「2027년 휴일 안내」 기준이에요.<br>
-  참고용이라 회사 휴무 규정과 다를 수 있어요. 이 페이지는 방문자 정보를 직접 모으지 않아요.<span class="cp-only" hidden>
+  참고용이라 회사 휴무 규정과 다를 수 있어요. 이 페이지는 방문자 정보를 직접 모으지 않아요.<span data-cp="banner" hidden>
   다만 쿠팡 파트너스 배너가 있어서, 배너를 불러올 때 이 페이지 주소, 들어오기 전 페이지 주소, 화면 크기 같은 정보가 쿠팡에 전달되고 쿠팡 쿠키가 쓰일 수 있어요.</span></p>
 </div></footer>
 
@@ -339,9 +351,13 @@
 // 애드센스 승인 후 아래 값을 채우면 광고가 나타난다. 비어 있으면 광고 영역은 아예 보이지 않는다.
 const ADSENSE_CLIENT = '';                  // 예: 'ca-pub-0000000000000000'
 const AD_SLOTS = { top: '', bottom: '' };   // 광고 단위 ID (숫자 문자열)
-// 쿠팡 파트너스 다이나믹 배너 (파트너스에서 만든 코드의 값). id 를 0 으로 두면 배너·대가성 문구·안내 문구(.cp-only)가 모두 숨겨진다.
-// width 는 최대 폭이다. 휴대폰에서는 화면 폭에 맞춰 줄여서 요청한다.
+// 쿠팡 파트너스. 켜고 끄기는 data-cp 로 표시한 요소를 따른다:
+//   banner = 다이나믹 배너 + 하단 안내 문구 (id 를 0 으로 두면 꺼짐)
+//   travel = 연차 추천 카드 아래 쿠팡 트래블 링크 (빈 문자열이면 꺼짐)
+//   any    = 상단 대가성 문구 (둘 중 하나라도 켜져 있으면 보임)
+// 배너의 width 는 최대 폭이다. 휴대폰에서는 화면 폭에 맞춰 줄여서 요청한다.
 const COUPANG = { id: 1074066, trackingCode: 'AF6476152', template: 'carousel', width: 680, height: 140 };
+const COUPANG_TRAVEL = 'https://link.coupang.com/a/jR2a3emDw4';
 
 // ───────── 데이터 (출처: 우주항공청 2027년 공휴일 발표, 공식 명칭 '월력요항') ─────────
 const HOLIDAYS = {
@@ -818,9 +834,12 @@ function setupAds() {
 // 배너 스크립트(g.js)는 container 에 iframe 을 넣고, 크기는 쿠팡 서버가 요청한 width/height 로 맞춘다.
 // 배너 자리 근처까지 내려왔을 때만 불러온다. 막히거나 상품이 없으면 문구까지 통째로 숨긴다.
 function setupCoupang() {
-  if (!COUPANG.id) return;
+  const on = { banner: !!COUPANG.id, travel: !!COUPANG_TRAVEL };
+  on.any = on.banner || on.travel;
+  document.querySelectorAll('[data-cp]').forEach(el => { el.hidden = !on[el.dataset.cp]; });
+  if (on.travel) $('cp-travel-link').href = COUPANG_TRAVEL;
+  if (!on.banner) return;
   const box = $('cp'), slot = $('cp-slot');
-  document.querySelectorAll('.cp-only').forEach(el => { el.hidden = false; });
   const hide = () => { box.hidden = true; };
   let started = false;
   const start = () => {
