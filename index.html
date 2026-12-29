@@ -228,6 +228,17 @@
 
   .ad { margin:24px 0; text-align:center; }
   .ad:empty { display:none; }
+
+  /* 쿠팡 파트너스 배너: 배너가 늦게 떠도 아래 내용이 밀리지 않게 높이를 미리 잡아 둔다 */
+  .cp-only[hidden] { display:none !important; }
+  .cp { margin:48px 0 0; text-align:center; }
+  .cp-note { max-width:680px; margin:0 auto 10px; font-size:12.5px; line-height:1.55; color:var(--muted); }
+  .cp-tag { display:inline-block; margin-right:6px; padding:0 8px; border:1px solid var(--line); border-radius:999px;
+    background:var(--surface); font-size:11.5px; font-weight:700; line-height:1.7; vertical-align:1px; }
+  .cp-slot { width:min(682px,100%); min-height:142px; margin:0 auto; line-height:0; overflow:hidden;
+    background:var(--surface); border:1px solid var(--line); border-radius:12px; }
+  .cp-slot iframe { max-width:100%; }
+  .ad-note { margin:14px 0 0; font-size:12px; line-height:1.5; color:rgba(255,255,255,.72); }
   footer { margin-top:64px; background:#0f1730; color:#b7c1d9; }
   footer .in { max-width:1040px; margin:0 auto; padding:30px 20px 44px; font-size:13px; line-height:1.75; }
   footer b { color:#fff; font-size:15px; }
@@ -249,6 +260,7 @@
       <h1>2027 <em>연차</em><br>붙여 쓰기 계산기</h1>
       <p class="sub">연차를 며칠 쓰면 며칠 쉴 수 있을까요? 설날·추석·대체공휴일까지 다 넣어서 계산했어요.</p>
       <div class="hstats" id="stats"></div>
+      <p class="ad-note cp-only" hidden>이 페이지는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
     </div>
     <div id="pass"></div>
   </div>
@@ -293,6 +305,11 @@
     <div id="monthpanel"></div>
   </section>
 
+  <aside class="cp cp-only" id="cp" aria-label="광고" hidden>
+    <p class="cp-note"><span class="cp-tag">광고</span>이 페이지는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+    <div class="cp-slot" id="cp-slot"></div>
+  </aside>
+
   <div class="ad" id="ad-bottom"></div>
 
   <section class="block" id="calendar">
@@ -310,7 +327,8 @@
   <p><b>2027 연차 붙여 쓰기 계산기</b></p>
   <p>우리나라 공휴일 기준: 우주항공청이 2026년 6월 29일에 발표한 「2027년 공휴일 달력」이에요. 한국천문연구원 누리집(천문우주지식정보)에서 원문을 볼 수 있어요.<br>
   중국 연휴는 국무원 사무청이 2026년 11월 5일에 발표한 「2027년 휴일 안내」 기준이에요.<br>
-  참고용이라 회사 휴무 규정과 다를 수 있어요. 이 페이지는 방문자 정보를 직접 모으지 않아요.</p>
+  참고용이라 회사 휴무 규정과 다를 수 있어요. 이 페이지는 방문자 정보를 직접 모으지 않아요.<span class="cp-only" hidden>
+  다만 쿠팡 파트너스 배너가 있어서, 배너를 불러올 때 이 페이지 주소, 들어오기 전 페이지 주소, 화면 크기 같은 정보가 쿠팡에 전달되고 쿠팡 쿠키가 쓰일 수 있어요.</span></p>
 </div></footer>
 
 <script>
@@ -321,6 +339,9 @@
 // 애드센스 승인 후 아래 값을 채우면 광고가 나타난다. 비어 있으면 광고 영역은 아예 보이지 않는다.
 const ADSENSE_CLIENT = '';                  // 예: 'ca-pub-0000000000000000'
 const AD_SLOTS = { top: '', bottom: '' };   // 광고 단위 ID (숫자 문자열)
+// 쿠팡 파트너스 다이나믹 배너 (파트너스에서 만든 코드의 값). id 를 0 으로 두면 배너·대가성 문구·안내 문구(.cp-only)가 모두 숨겨진다.
+// width 는 최대 폭이다. 휴대폰에서는 화면 폭에 맞춰 줄여서 요청한다.
+const COUPANG = { id: 1074066, trackingCode: 'AF6476152', template: 'carousel', width: 680, height: 140 };
 
 // ───────── 데이터 (출처: 우주항공청 2027년 공휴일 발표, 공식 명칭 '월력요항') ─────────
 const HOLIDAYS = {
@@ -794,7 +815,47 @@ function setupAds() {
   }
 }
 
-renderStats(); renderPass(); renderTabs(); renderResults(); renderOverseas(); renderHobby(); renderMonth(); renderTable(); setupAds();
+// 배너 스크립트(g.js)는 container 에 iframe 을 넣고, 크기는 쿠팡 서버가 요청한 width/height 로 맞춘다.
+// 배너 자리 근처까지 내려왔을 때만 불러온다. 막히거나 상품이 없으면 문구까지 통째로 숨긴다.
+function setupCoupang() {
+  if (!COUPANG.id) return;
+  const box = $('cp'), slot = $('cp-slot');
+  document.querySelectorAll('.cp-only').forEach(el => { el.hidden = false; });
+  const hide = () => { box.hidden = true; };
+  let started = false;
+  const start = () => {
+    if (started) return;
+    started = true;
+    const avail = Math.floor(slot.getBoundingClientRect().width) - 2;   // 테두리 1px x 2
+    const width = avail > 0 ? Math.min(COUPANG.width, avail) : COUPANG.width;
+    const sc = document.createElement('script');
+    sc.async = true;
+    sc.src = 'https://ads-partners.coupang.com/g.js';
+    sc.onerror = hide;
+    sc.onload = () => {
+      // 15초 안에 배너가 화면에 안 붙으면 빈 자리를 치운다
+      const timer = setTimeout(() => { const f = slot.querySelector('iframe'); if (!f || !f.offsetWidth) hide(); }, 15000);
+      try {
+        new window.PartnersCoupang.G({
+          id: COUPANG.id, template: COUPANG.template, trackingCode: COUPANG.trackingCode,
+          width: String(width), height: String(COUPANG.height), tsource: '', container: slot,
+          onLoaded: hasAd => { if (!hasAd) { clearTimeout(timer); hide(); } },
+        });
+      } catch (e) { clearTimeout(timer); hide(); }
+    };
+    document.head.appendChild(sc);
+  };
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(entries => {
+      if (entries.some(e => e.isIntersecting)) { io.disconnect(); start(); }
+    }, { rootMargin: '600px 0px' });
+    io.observe(box);
+  } else {
+    start();
+  }
+}
+
+renderStats(); renderPass(); renderTabs(); renderResults(); renderOverseas(); renderHobby(); renderMonth(); renderTable(); setupAds(); setupCoupang();
 })();
 </script>
 </body>
